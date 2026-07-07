@@ -1,5 +1,44 @@
 # hwpx-skill
 
+## edudoc Execution Scope
+
+Inside edudoc, this folder is treated as a protected reference skill with a
+real local execution flow.
+
+Unlike most other folders under `skills/`, this skill includes runnable scripts,
+HWPX templates, reference HWPX assets, and tests. edudoc should use it through
+small adapters or wrappers outside `skills/`; do not copy this skill into
+`core/` or treat protected files here as edudoc-owned implementation.
+
+## Currently Generatable Outputs
+
+The following outputs have concrete script/template paths in this skill:
+
+| Output | Script | Main template/reference | Notes |
+| --- | --- | --- | --- |
+| Generic Markdown-based HWPX | `scripts/md2hwpx.py` | `templates/base`, `templates/report`, `templates/gonmun`, `templates/minutes`, `templates/proposal` | Generic Markdown rendering path. |
+| Standard official letter / 기안문 HWPX | `scripts/gonmun.py` | `templates/gonmun2025` | Uses the dedicated official-letter structure and Malgun Gothic 11.5pt style references. |
+| Gyeonggi-style official letter HWPX | `scripts/gyeonggi_gonmun.py` | `templates/gyeonggi_gonmun` | Dedicated Gyeonggi official-letter path. |
+| Government press release HWPX | `scripts/bodojaryo.py` | `assets/bodojaryo-reference.hwpx` | Reference-template cloning path. |
+| Public institution plan HWPX | `scripts/gyehoek.py` | `assets/gyehoek-reference.hwpx` | Reference-template cloning path. |
+| Problem sheet + answer sheet HWPX | `scripts/build_problem_answer_sheet.py` | `assets/problem-answer-reference.hwpx` | Education-oriented two-part document output. |
+| Existing HWPX form filling | `scripts/fill_hwpx.py`, `scripts/clone_form.py` | User-provided HWPX | Preserves source form structure where possible. |
+| HWP legacy input -> HWPX | `scripts/convert_hwp.py` | User-provided HWP | Legacy input conversion path. |
+
+`md2hwpx.py` is not a universal official-document renderer. If the target is a
+standard official letter, Gyeonggi official letter, press release, or public
+institution plan, route through the document-specific script instead.
+
+## Font and Template Notes
+
+Fonts declared in `header.xml` are HWPX style references, not bundled font
+files. Most templates use `isEmbedded="0"`, so final visual rendering depends
+on the target machine having the referenced fonts installed.
+
+Template style IDs are not interchangeable. A `charPrIDRef` or `paraPrIDRef`
+from one template must not be reused with another template unless the target
+template defines the same ID with the intended meaning.
+
 [![GitHub stars](https://img.shields.io/github/stars/jkf87/hwpx-skill?style=social)](https://github.com/jkf87/hwpx-skill/stargazers)
 [![GitHub release](https://img.shields.io/github/v/release/jkf87/hwpx-skill)](https://github.com/jkf87/hwpx-skill/releases)
 [![License](https://img.shields.io/github/license/jkf87/hwpx-skill)](LICENSE)

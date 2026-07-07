@@ -1208,3 +1208,42 @@ subprocess.run(["python3", f"{SKILL_DIR}/scripts/fix_namespaces.py", "output.hwp
 - **2025 개정 공문서 작성법**: [references/gonmunseo-2025-writing-rules.md](references/gonmunseo-2025-writing-rules.md)
 - **보고서 기호**: □(16pt) → ○(15pt) → ―(15pt) → ※(13pt)
 - **공문서 번호**: 1. → 가. → 1) → 가) → (1) → (가) → ① → ㉮
+
+---
+
+## edudoc Agent Routing Rules
+
+This file is read by agents. Apply these rules when using this skill inside the edudoc repository.
+
+### Skill Role
+
+`skills/hwp-skill/` is a protected reference skill with runnable local scripts, templates, assets, and tests.
+
+Use it through edudoc-owned adapters or wrappers outside `skills/`. Do not copy large skill source into `core/`, do not edit protected files as normal runtime code, and do not auto-install or auto-clone missing tools.
+
+### Document-Type Routing
+
+Choose the script by target document type:
+
+| Target | Required script | Required template/reference |
+| --- | --- | --- |
+| Generic Markdown -> HWPX | `scripts/md2hwpx.py` | `templates/base`, `templates/report`, `templates/gonmun`, `templates/minutes`, or `templates/proposal` |
+| Standard official letter / 기안문 | `scripts/gonmun.py` | `templates/gonmun2025` |
+| Gyeonggi-style official letter | `scripts/gyeonggi_gonmun.py` | `templates/gyeonggi_gonmun` |
+| Government press release | `scripts/bodojaryo.py` | `assets/bodojaryo-reference.hwpx` |
+| Public institution plan | `scripts/gyehoek.py` | `assets/gyehoek-reference.hwpx` |
+| Problem sheet + answer sheet | `scripts/build_problem_answer_sheet.py` | `assets/problem-answer-reference.hwpx` |
+| Existing HWPX form filling | `scripts/fill_hwpx.py` or `scripts/clone_form.py` | User-provided HWPX |
+| HWP legacy input -> HWPX | `scripts/convert_hwp.py` | User-provided HWP |
+
+### Critical Routing Cautions
+
+- Do not use `scripts/md2hwpx.py` as if it applies every document-specific official style. It is the generic Markdown rendering path.
+- For standard official letters, use `scripts/gonmun.py`.
+- For Gyeonggi-style official letters, use `scripts/gyeonggi_gonmun.py`.
+- For government press releases, use `scripts/bodojaryo.py`.
+- For public institution plans, use `scripts/gyehoek.py`.
+- Font and layout rules apply only when the matching script, template, and style IDs are used.
+- Template style IDs are not interchangeable. Do not mix `charPrIDRef`, `paraPrIDRef`, or `borderFillIDRef` values across templates unless verified.
+- Fonts declared in HWPX `header.xml` are not bundled font files. Most are `isEmbedded="0"`, so visual fidelity depends on installed fonts.
+- Validate every generated HWPX package before treating it as usable output.

@@ -155,10 +155,24 @@ def build_section(meta):
     P.append(_p(PP_FOOT, [(CP_FOOT, sign)]))
     if g("협조자"):
         P.append(_p(PP_FOOT, [(CP_FOOT, f"협조자 {g('협조자')}")]))
-    P.append(_p(PP_FOOT, [(CP_FOOT, f"시행  {g('시행')}        접수  {g('접수')}")]))
-    P.append(_p(PP_FOOT, [(CP_FOOT, f"우 {g('우편번호')}  {g('주소')}      /  {g('홈페이지')}")]))
-    P.append(_p(PP_FOOT, [(CP_FOOT,
-              f"전화 {g('전화')}      전송 {g('전송')}      /  {g('이메일')}      /  {g('공개구분')}")]))
+    def _foot_line(cells, sep):
+        """값이 있는 칸만 '라벨 값' 형태로 이어 붙인다. 빈 칸은 생략한다."""
+        parts = [(f"{label} {value}" if label else value)
+                 for label, value in cells if value]
+        return sep.join(parts)
+
+    시행접수 = _foot_line([("시행", g("시행")), ("접수", g("접수"))], "        ")
+    if 시행접수:
+        P.append(_p(PP_FOOT, [(CP_FOOT, 시행접수)]))
+    주소줄 = _foot_line([("우", g("우편번호")), ("", g("주소")), ("", g("홈페이지"))], "      /  ")
+    if 주소줄:
+        P.append(_p(PP_FOOT, [(CP_FOOT, 주소줄)]))
+    연락줄 = _foot_line(
+        [("전화", g("전화")), ("전송", g("전송")), ("", g("이메일")), ("", g("공개구분"))],
+        "      /  ",
+    )
+    if 연락줄:
+        P.append(_p(PP_FOOT, [(CP_FOOT, 연락줄)]))
 
     P.append("</hs:sec>")
     return "\n".join(P)
